@@ -498,9 +498,13 @@ void drawMatrixContent(const PrinterState& pState) {
     if (!was_in_screensaver && in_screensaver) {
         // Just entered screensaver
         screensaver_enter_time = millis();
+        standby_initialized = false;
+        dashboard_initialized = false;
     } else if (was_in_screensaver && !in_screensaver) {
         // Just exited screensaver
         screensaver_enter_time = 0;
+        standby_initialized = false;
+        dashboard_initialized = false;
         if (current_lcd_brightness != BRIGHTNESS_NORMAL) {
             current_lcd_brightness = BRIGHTNESS_NORMAL;
             lcd.setBrightness(current_lcd_brightness);
@@ -904,11 +908,13 @@ void renderStandbyUI(const PrinterState& pState) {
     static int last_weather_code = -999;
     static String last_weather_city = "";
     static int last_day = -1;
+    static String last_bottom_status = "";
+    static bool last_weather_invalid_drawn = false;
 
     if (!standby_initialized) {
         lcd.startWrite();
-        // Clear background underneath matrix
-        lcd.fillRect(0, 260, 800, 220, lcd.color565(12, 16, 24));
+        // Clear background underneath matrix cleanly (Y=255 to 480)
+        lcd.fillRect(0, 255, 800, 225, lcd.color565(12, 16, 24));
         
         // Large Weather Card (Aligned at Y=275, H=185)
         uint16_t card_bg = lcd.color565(20, 28, 44);
@@ -937,6 +943,8 @@ void renderStandbyUI(const PrinterState& pState) {
         last_weather_code = -999;
         last_weather_city = "";
         last_day = -1;
+        last_bottom_status = "";
+        last_weather_invalid_drawn = false;
         lcd.endWrite();
     }
 
@@ -974,6 +982,7 @@ void renderStandbyUI(const PrinterState& pState) {
     }
 
     if (weatherService.data.valid) {
+        last_weather_invalid_drawn = false;
         if (weatherService.data.code != last_weather_code || weatherService.data.city != last_weather_city) {
             last_weather_code = weatherService.data.code;
             last_weather_city = weatherService.data.city;
@@ -1043,10 +1052,24 @@ void renderStandbyUI(const PrinterState& pState) {
             lcd.setTextDatum(textdatum_t::top_left);
             lcd.endWrite();
         }
+    } else {
+        if (last_weather_temp == -999 || !last_weather_invalid_drawn) {
+            last_weather_invalid_drawn = true;
+            lcd.startWrite();
+            lcd.setFont(&fonts::efontTW_24_b);
+            lcd.setTextSize(1);
+            lcd.setTextPadding(0);
+            lcd.setTextColor(lcd.color565(100, 130, 160), lcd.color565(20, 28, 44));
+            lcd.setTextDatum(textdatum_t::middle_center);
+            lcd.drawString("天氣更新中...", 150, 370);
+            lcd.drawString("-- °C", 400, 370);
+            lcd.drawString("-- %", 650, 370);
+            lcd.setTextDatum(textdatum_t::top_left);
+            lcd.endWrite();
+        }
     }
 
     // Bottom Status & Touch Hint Bar (Y = 462~478, perfectly fills bottom space)
-    static String last_bottom_status = "";
     String bottom_status = "";
     if (pState.is_connected) {
         if (pState.gcode_state == "RUNNING" || pState.gcode_state == "PAUSE") {
@@ -1058,7 +1081,7 @@ void renderStandbyUI(const PrinterState& pState) {
         bottom_status = "印表機未連線  ·  輕觸螢幕或按鍵切換儀表板";
     }
 
-    if (!standby_initialized || bottom_status != last_bottom_status) {
+    if (last_bottom_status.length() == 0 || bottom_status != last_bottom_status) {
         last_bottom_status = bottom_status;
         lcd.startWrite();
         lcd.fillRect(10, 461, 780, 18, lcd.color565(12, 16, 24));
@@ -1105,6 +1128,15 @@ void renderDashboardUI(const PrinterState& pState) {
     static String last_t_state[4] = {"", "", "", ""};
     static uint32_t last_filament_rgb[4] = {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF};
     static bool last_filament_loaded[4] = {false, false, false, false};
+
+    // 雙重防護：當偵測到 screensaver 狀態切換時，強制重置初始化標記確保徹底擦除並重繪
+    static bool last_in_screensaver = false;
+    if (in_screensaver != last_in_screensaver) {
+        last_in_screensaver = in_screensaver;
+        standby_initialized = false;
+        dashboard_initialized = false;
+        first_run = true;
+    }
 
     // Detect printer model switch and reset all caches
     static String last_rendered_profile = "";

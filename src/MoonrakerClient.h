@@ -602,12 +602,12 @@ private:
             }
         }
 
-        // Unified progress calculation
+        // Unified progress calculation: 優先採用方式 1 (virtual_sdcard.progress)，與印表機本體及網頁端進度完全一致
         int new_percent = 0;
-        if (state.has_display_progress && state.display_progress > 0.0001f) {
-            new_percent = (int)round(state.display_progress * 100.0f);
-        } else if (state.v_sd_progress > 0.0001f) {
+        if (state.v_sd_progress > 0.0001f) {
             new_percent = (int)round(state.v_sd_progress * 100.0f);
+        } else if (state.has_display_progress && state.display_progress > 0.0001f) {
+            new_percent = (int)round(state.display_progress * 100.0f);
         }
         if (new_percent < 0) new_percent = 0;
         if (new_percent > 100) new_percent = 100;

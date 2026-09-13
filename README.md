@@ -8,9 +8,11 @@
 ## 🇹🇼 繁體中文
 
 ### 📖 專案簡介
-**SnapMatrix-CYD7** 是一套專為 **Sunton / CYD ESP32-8048S070（7 吋 800x480 RGB 電容觸控螢幕）** 設計的 3D 印表機智慧儀表板與虛擬 LED 矩陣顯示系統。
+**SnapMatrix-CYD7** 是一套專為 **Sunton / CYD (Cheap Yellow Display)** 系列開發板（原生支援 **7.0 吋 ESP32-8048S070** 與 **5.0 吋 ESP32-8048S050** 800×480 RGB 電容觸控螢幕）設計的 3D 印表機智慧儀表板與虛擬 LED 點陣顯示系統。
 
-透過 WebSocket 即時連接 **Moonraker / Klipper**（支援 Snapmaker 及各類 Klipper 3D 印表機），將機器運作狀態、噴頭/熱床溫度、列印進度、剩餘時間、風扇轉速等數據以現代科技感 UI 與像素風 32x8 虛擬 LED 點陣動畫生動呈現。
+透過 WebSocket 即時連接 **Moonraker / Klipper**（支援 Snapmaker U1、Ideaformer IR3 V2 及各類標準 Klipper 3D 印表機），將機器運作狀態、噴頭/熱床溫度、列印進度、剩餘時間、風扇轉速等數據以現代科技感 UI 與像素風 32x8 虛擬 LED 點陣動畫生動呈現。
+
+更內建 **MicroLink (Tailscale v2) VPN 穿透技術**，支援直接透過 Tailscale 跨網段遠端監控，並支援 **Subnet Router（子網路由）** 直接穿透至家中區域網路內的印表機。
 
 ---
 
@@ -48,19 +50,34 @@
    - 使用輕量化 WebSocket 即時雙向通訊，延遲低於 50ms。
    - 自動解析 G-code 狀態、列印進度百分比、層高、剩餘時間（ETA）、耗材狀態與機器型號/韌體版本。
 
-3. **⛅ 即時天氣與 NTP 數位時鐘**
+3. **🌐 MicroLink Tailscale VPN 遠端穿透 & Subnet Router 跨網段支援**
+   - 內建輕量化 **MicroLink (Tailscale v2)** 與 **WireGuard lwIP** 網路堆疊，支援直接透過 Tailscale IP (`100.x.y.z`) 跨網段安全連線。
+   - 支援 **Subnet Router（子網路由閘道）穿透**：即使印表機位在遠端家中的私有 LAN（如 `192.168.x.x`），填寫子網閘道即可直接路由連線，無需公網 IP、DDNS 或開 Port。
+   - 支援 Auth Key 一鍵入網與動態裝置命名（如 `snapmatrix-cyd7` 與 `snapmatrix-cyd5`）。
+
+4. **🖨️ 多印表機機型獨立設定檔 (Multi-Profile Isolation)**
+   - Web 控制面板支援多機型切換（Snapmaker U1 / Ideaformer IR3 V2 等）。
+   - 切換機型時前端即時動態導入該機型專屬的 IP 位址、Tailscale 開關、Auth Key 與 Subnet 路由，並各自獨立持久化於 NVS，切換機型互不覆蓋。
+
+5. **🔄 權威快照查詢與多機單調進度防抖 (Authoritative Sync)**
+   - 連線建立時主動查詢 Moonraker 權威快照，解決多終端連線時的狀態延遲。
+   - 進度單調防抖機制，保證列印進度與層數平滑遞增不跳動，確保多台 CYD 螢幕或 Web 端即時完全同步。
+
+6. **⛅ 即時天氣與 NTP 數位時鐘**
    - 整合 Open-Meteo API，自動同步所在地即時氣溫、濕度與天氣狀態（晴天、多雲、雨天、打雷、降雪等專屬像素圖示）。
    - 待機與休眠時自動切換為高質感大字體 24 小時制 NTP 時鐘與即時天氣儀表。
 
-4. **👆 GT911 電容式觸控與智慧節能**
+7. **👆 GT911 電容式觸控與智慧節能**
    - **單擊觸控**：隨時一鍵在「工作儀表板」與「待機休眠模式」之間切換。
-   - **自動休眠**：可自訂閒置時間（預設 10 分鐘）自動進入待機。
+   - **自動休眠**：可自訂閒置時間（預設 10 分鐘，0 為不休眠）自動進入待機。
    - **智慧調光**：休眠滿 1 分鐘後自動將螢幕背光降至 30%，喚醒時瞬間恢復 100% 亮度。
 
-5. **🌐 現代化 Web 控制台與 ElegantOTA**
+8. **📱 現代化 Web 控制台與 ElegantOTA**
    - 支援 **WiFiManager** 熱點配網（熱點名稱：`SnapMatrix-CYD7-Setup`），手機連線即可設定 Wi-Fi 與印表機 IP。
    - 內建 Glassmorphism 毛玻璃質感的 Web 管理介面（Port 80）。
    - 支援 **ElegantOTA** 瀏覽器無線韌體更新（`/update`），無需插線即可空中升級。
+
+---
 
 ### 🖥️ Web 控制面板介面 (Web UI)
 
@@ -70,10 +87,15 @@
   <img src="docs/web_ui_dashboard.svg" alt="SnapMatrix Web Dashboard UI" width="520">
 </p>
 
-- **即時狀態看板**：即時顯示目前裝置 IP、印表機連線狀態、韌體版本、自動辨識之印表機型號與 ROM 版本、當前氣溫與天氣狀況。
+- **即時狀態看板**：即時顯示目前裝置 IP、印表機連線狀態、韌體版本（v1.3）、自動辨識之印表機型號與 ROM 版本、當前氣溫天氣狀況，以及 Tailscale 連線狀態。
 - **支援印表機機型 (Profile)**：
   - **Snapmaker U1**：完整支援 4 耗材槽（T1~T4 色塊狀態、載入/卸載）、腔溫監測、熱床調平點進度（Bed Mesh）、印表機狀態代碼。
   - **Ideaformer IR3 V2**：專為傳送帶（Belt）印表機與標準 Klipper 定製，自動從 Metadata 計算總層數與進度（告別 0/0）、即時主機溫度、速度與流量倍率，以及單耗材名稱與累計使用米數。
+- **Tailscale VPN 遠端穿透設定**：
+  - 一鍵勾選啟用 Tailscale VPN。
+  - 填寫 Tailscale Auth Key (`tskey-auth-...`)。
+  - 自訂 Tailnet 裝置名稱（預設 `snapmatrix-cyd7` / `snapmatrix-cyd5`）。
+  - 可選填子網路由閘道 IP（Subnet Router，例如 `100.64.121.55`），打通外部連回家中區域網路。
 - **動態參數設定**：可線上即時切換印表機機型 Profile、變更 Moonraker IP 位址與螢幕自動休眠時間，點擊儲存即可熱套用重新連線。
 - **OTA 無線韌體更新**：點擊「開啟 OTA 韌體無線更新」可進入 `/update` 頁面，免插傳輸線即可直接瀏覽器空中升級。
 
@@ -86,13 +108,13 @@
 | 項目 | 7.0 吋版本 (預設) | 5.0 吋版本 |
 | :--- | :--- | :--- |
 | **開發板型號** | **ESP32-8048S070** | **ESP32-8048S050** |
-| **PlatformIO 環境** | `esp32-s3-cyd7` | `esp32-s3-cyd5` |
+| **PlatformIO 環境** | `esp32-s3-cyd7` | `esp32-s3-cyd5` / `esp32-s3-cyd5-usb` |
 | **主控晶片** | ESP32-S3-WROOM-1 (Dual-Core 240MHz) | ESP32-S3-WROOM-1 (Dual-Core 240MHz) |
 | **螢幕解析度** | 7.0 吋 800×480 16-bit RGB 介面 LCD | 5.0 吋 800×480 16-bit RGB 介面 LCD |
 | **觸控面板** | GT911 I2C 電容式觸控 | GT911 I2C 電容式觸控 |
 | **記憶體配置** | 16MB Flash (QIO) + 8MB PSRAM (OPI) | 16MB Flash (QIO) + 8MB PSRAM (OPI) |
 | **顯示驅動庫** | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) (硬體 RGB DMA 加速) | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) (硬體 RGB DMA 加速) |
-| **通訊協議** | WebSocket, HTTP REST, NTP (UDP) | WebSocket, HTTP REST, NTP (UDP) |
+| **通訊協議** | WebSocket, HTTP REST, NTP (UDP), MicroLink/WireGuard (VPN) | WebSocket, HTTP REST, NTP (UDP), MicroLink/WireGuard (VPN) |
 
 ---
 
@@ -108,15 +130,15 @@
 git clone https://github.com/ChenChaoYao/SnapMatrix-CYD7.git
 cd SnapMatrix-CYD7
 
-# 依您的硬體型號選擇編譯與燒錄（預設已配置為 OTA 無線燒錄至 192.168.200.104）：
-# ─── 5.0 吋 (ESP32-8048S050) 無線 OTA 燒錄 ───
-pio run -e esp32-s3-cyd5 --target upload
-
+# 依您的硬體型號選擇編譯與燒錄：
 # ─── 7.0 吋 (ESP32-8048S070) 無線 OTA 燒錄 ───
-pio run -e esp32-s3-cyd7 --target upload
+pio run -e esp32-s3-cyd7 -t upload
 
-# ─── 備用：有線 USB 傳輸線燒錄 ───
-pio run -e esp32-s3-cyd5-usb --target upload
+# ─── 5.0 吋 (ESP32-8048S050) 無線 OTA 燒錄 ───
+pio run -e esp32-s3-cyd5 -t upload
+
+# ─── 5.0 吋 有線 USB 傳輸線燒錄 ───
+pio run -e esp32-s3-cyd5-usb -t upload --upload-port /dev/ttyUSB0
 
 # 開啟 Serial 監控視窗 (115200 baud)
 pio device monitor
@@ -141,9 +163,11 @@ pio device monitor
 ## 🌐 English
 
 ### 📖 Introduction
-**SnapMatrix-CYD7** is a smart 3D printer telemetry dashboard and virtual LED matrix display built specifically for the **Sunton / CYD ESP32-8048S070 (7.0" 800x480 RGB LCD with GT911 Capacitive Touch)**.
+**SnapMatrix-CYD7** is a smart 3D printer telemetry dashboard and virtual LED matrix display built for the **Sunton / CYD (Cheap Yellow Display)** family (natively supporting both **7.0" ESP32-8048S070** and **5.0" ESP32-8048S050** 800×480 RGB capacitive touch screens).
 
-By connecting directly to **Moonraker / Klipper** (supporting Snapmaker and all standard Klipper-powered 3D printers) via low-latency WebSockets, it visualizes real-time print telemetry, nozzle/bed temperatures, progress, ETA, fan speeds, and dynamic 32x8 pixel-art LED animations on a sleek sci-fi dashboard.
+By connecting directly to **Moonraker / Klipper** (supporting Snapmaker U1, Ideaformer IR3 V2, and all standard Klipper-powered 3D printers) via low-latency WebSockets, it visualizes real-time print telemetry, nozzle/bed temperatures, progress, ETA, fan speeds, and dynamic 32x8 pixel-art LED animations on a sleek sci-fi dashboard.
+
+It also features built-in **MicroLink (Tailscale v2) VPN tunneling**, enabling secure remote monitoring over Tailscale mesh networks and **Subnet Router** traversal to reach printers hosted on remote private LANs.
 
 ---
 
@@ -181,19 +205,34 @@ By connecting directly to **Moonraker / Klipper** (supporting Snapmaker and all 
    - Sub-50ms latency bidirectional WebSocket communication.
    - Live parsing of print progress, current/target temperatures, layer height, remaining time, filament runout status, and printer ROM/model info.
 
-3. **⛅ Open-Meteo Live Weather & NTP Digital Clock**
+3. **🌐 MicroLink Tailscale VPN Remote Access & Subnet Router Traversal**
+   - Embedded lightweight **MicroLink (Tailscale v2)** and **WireGuard lwIP** network stack for direct secure access via Tailscale IP (`100.x.y.z`).
+   - **Subnet Router Traversal**: Reach Moonraker printers located on remote home LANs (`192.168.x.x`) via a Subnet Router gateway with zero port-forwarding or public IP required.
+   - Easy 1-click device onboarding via Tailscale Auth Key and customizable Tailnet device names (`snapmatrix-cyd7` / `snapmatrix-cyd5`).
+
+4. **🖨️ Multi-Printer Isolated Configuration Profiles**
+   - Web management dashboard supports dynamic printer switching (Snapmaker U1, Ideaformer IR3 V2, etc.).
+   - Switching profiles dynamically loads printer IP, Tailscale settings, Auth Key, and Subnet Router, stored independently in NVS without overwriting.
+
+5. **🔄 Authoritative Snapshot Query & Monotonic Multi-Device Sync**
+   - Actively queries Moonraker authoritative snapshots upon connection, eliminating telemetry lag across multiple clients.
+   - Monotonic progress debounce filter prevents fluctuating progress numbers and ensures multiple CYD displays remain in lockstep.
+
+6. **⛅ Open-Meteo Live Weather & NTP Digital Clock**
    - Synchronizes local weather conditions (temperature, humidity, condition icons for sunny, cloudy, rainy, stormy, snowy).
    - High-contrast 24-hour NTP clock with weather readout during standby/screensaver.
 
-4. **👆 GT911 Capacitive Touch & Smart Power Management**
+7. **👆 GT911 Capacitive Touch & Smart Power Management**
    - **One-Tap Touch Toggle**: Switch instantly between Active Telemetry Dashboard and Standby Clock.
-   - **Auto Standby**: Configurable idle timeout (default: 10 mins).
+   - **Auto Standby**: Configurable idle timeout (default: 10 mins, 0 to disable).
    - **Auto Dimming**: Automatically steps backlight down to 30% after 1 minute in standby; restores 100% immediately on touch or when a new print starts.
 
-5. **🌐 Modern Web Control Panel & ElegantOTA**
+8. **📱 Modern Web Control Panel & ElegantOTA**
    - **WiFiManager Captive Portal** (`SnapMatrix-CYD7-Setup`) for zero-code initial Wi-Fi & Printer IP configuration.
    - Dark-themed Glassmorphism web management dashboard (Port 80).
    - Integrated **ElegantOTA** wireless firmware update portal (`/update`).
+
+---
 
 ### 🖥️ Web Management Dashboard (Web UI)
 
@@ -203,7 +242,15 @@ Once connected to your local network, navigate to the device's IP address (e.g.,
   <img src="docs/web_ui_dashboard.svg" alt="SnapMatrix Web Dashboard UI" width="520">
 </p>
 
-- **Real-time Telemetry Banner**: Live display of device IP, printer connection status, firmware version, printer model/ROM auto-detected via Moonraker, and current Open-Meteo weather.
+- **Real-time Telemetry Banner**: Live display of device IP, printer connection status, firmware version (v1.3), printer model/ROM auto-detected via Moonraker, current Open-Meteo weather, and Tailscale connection state.
+- **Printer Model Profiles**:
+  - **Snapmaker U1**: 4-slot filament system (T1~T4 slot status, load/unload), enclosure temperature, bed leveling mesh progress, and machine status codes.
+  - **Ideaformer IR3 V2**: Tailored for belt printers and standard Klipper; computes total layers from metadata, displays host temperature, speed/flow factor, and spool usage.
+- **Tailscale VPN Settings**:
+  - Toggle Tailscale VPN remote access on/off.
+  - Set Tailscale Auth Key (`tskey-auth-...`).
+  - Configure device name (`snapmatrix-cyd7` / `snapmatrix-cyd5`).
+  - Configure optional Subnet Router IP (e.g., `100.64.121.55`) to access remote printers on private LANs.
 - **Dynamic Configuration**: Adjust Moonraker IP and screen standby timeout on the fly without reflashing.
 - **OTA Firmware Updates**: Direct link to `/update` for seamless over-the-air firmware updates via browser.
 
@@ -211,14 +258,16 @@ Once connected to your local network, navigate to the device's IP address (e.g.,
 
 ### 🛠️ Hardware Specifications
 
-| Component | Specification |
-| :--- | :--- |
-| **MCU** | ESP32-S3-WROOM-1 (Dual-Core 240MHz, Xtensa LX7) |
-| **Display** | 7.0-inch 800×480 16-bit RGB Interface LCD |
-| **Touch** | GT911 I2C Capacitive Multi-touch |
-| **Memory** | 16MB Flash (QIO) + 8MB PSRAM (OPI) |
-| **GFX Framework** | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) (RGB DMA accelerated) |
-| **Protocols** | WebSocket, HTTP REST, NTP (UDP) |
+| Component | 7.0-inch Version (Default) | 5.0-inch Version |
+| :--- | :--- | :--- |
+| **Model** | **ESP32-8048S070** | **ESP32-8048S050** |
+| **PlatformIO Env** | `esp32-s3-cyd7` | `esp32-s3-cyd5` / `esp32-s3-cyd5-usb` |
+| **MCU** | ESP32-S3-WROOM-1 (Dual-Core 240MHz) | ESP32-S3-WROOM-1 (Dual-Core 240MHz) |
+| **Display** | 7.0-inch 800×480 16-bit RGB Interface LCD | 5.0-inch 800×480 16-bit RGB Interface LCD |
+| **Touch** | GT911 I2C Capacitive Multi-touch | GT911 I2C Capacitive Multi-touch |
+| **Memory** | 16MB Flash (QIO) + 8MB PSRAM (OPI) | 16MB Flash (QIO) + 8MB PSRAM (OPI) |
+| **GFX Framework** | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) (RGB DMA accelerated) | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) (RGB DMA accelerated) |
+| **Protocols** | WebSocket, HTTP REST, NTP (UDP), MicroLink/WireGuard (VPN) | WebSocket, HTTP REST, NTP (UDP), MicroLink/WireGuard (VPN) |
 
 ---
 
@@ -234,8 +283,15 @@ Once connected to your local network, navigate to the device's IP address (e.g.,
 git clone https://github.com/ChenChaoYao/SnapMatrix-CYD7.git
 cd SnapMatrix-CYD7
 
-# Build and flash firmware
-pio run --target upload
+# Build and flash according to your hardware and preferred method:
+# ─── 7.0-inch (ESP32-8048S070) Wireless OTA ───
+pio run -e esp32-s3-cyd7 -t upload
+
+# ─── 5.0-inch (ESP32-8048S050) Wireless OTA ───
+pio run -e esp32-s3-cyd5 -t upload
+
+# ─── 5.0-inch Wired USB Flashing ───
+pio run -e esp32-s3-cyd5-usb -t upload --upload-port /dev/ttyUSB0
 
 # Open Serial Monitor (115200 baud)
 pio device monitor
