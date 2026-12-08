@@ -5,6 +5,10 @@
   "build": {
     "includeDir": "include",
     "srcDir": "src",
+    "srcFilter": [
+      "+<*>",
+      "-<wireguard_lwip/crypto/refc/x25519.c>"
+    ],
     "flags": [
       "-Ilib/microlink/include",
       "-Ilib/microlink/src",

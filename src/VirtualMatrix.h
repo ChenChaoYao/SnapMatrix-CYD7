@@ -302,7 +302,8 @@ public:
 
 
     // Flicker-Free Differential Render into LovyanGFX Display
-    void renderToLGFX(LovyanGFX* canvas, int startX = 16, int startY = 65, int pitch = 24, int dotRadius = 9, bool forceAll = false) {
+    void renderToLGFX(LovyanGFX* canvas, int startX = 16, int startY = 65, int pitch = 24, int dotRadius = 9, bool forceAll = false, uint16_t bgColor = 0) {
+        uint16_t eraseBg = (bgColor != 0) ? bgColor : canvas->color565(12, 16, 24);
         for (int x = 0; x < MATRIX_WIDTH; x++) {
             for (int y = 0; y < MATRIX_HEIGHT; y++) {
                 uint16_t col = buffer[x][y];
@@ -330,7 +331,7 @@ public:
                     canvas->fillCircle(cx - 2, cy - 2, 2, highlight);
                 } else {
                     // Dark LED pixel (Off state) - erase glow and redraw base LED
-                    canvas->fillCircle(cx, cy, dotRadius + 2, canvas->color565(12, 16, 24));
+                    canvas->fillCircle(cx, cy, dotRadius + 2, eraseBg);
                     canvas->fillCircle(cx, cy, dotRadius, canvas->color565(18, 22, 30));
                     canvas->drawCircle(cx, cy, dotRadius, canvas->color565(32, 38, 50));
                 }

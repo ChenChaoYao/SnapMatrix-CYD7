@@ -103,7 +103,11 @@ public:
     unsigned long last_sysinfo_fetch = 0;
     unsigned long last_ptc_fetch = 0;
 
+    uint32_t disconnect_check_count = 0;
+    unsigned long last_disconnect_check = 0;
+
     void resetState() {
+        disconnect_check_count = 0;
         if (xSemaphoreTake(mutex, pdMS_TO_TICKS(100))) {
             bool conn = state.is_connected;
             state = PrinterState();
@@ -132,6 +136,7 @@ public:
     void loop() {
         ws.loop();
         if (state.is_connected) {
+            disconnect_check_count = 0;
             if (pending_metadata_fetch && state.gcode_file.length() > 0) {
                 pending_metadata_fetch = false;
                 fetchMetadata(state.gcode_file);
@@ -147,6 +152,18 @@ public:
                 last_sysinfo_fetch = millis();
                 fetchSystemInfo();
             }
+        } else {
+            // 印表機未連線狀態：每 5000ms 檢查並計數一次，超過 120 次則重新啟動系統
+            if (last_disconnect_check == 0 || millis() - last_disconnect_check >= 5000UL) {
+                last_disconnect_check = millis();
+                disconnect_check_count++;
+                Serial.printf("[Moonraker] 印表機未連線檢查 (%u/120)...\n", disconnect_check_count);
+                if (disconnect_check_count > 120) {
+                    Serial.println("[Moonraker] 未連線檢查次數超過 120 次，重新啟動本系統...");
+                    delay(500);
+                    ESP.restart();
+                }
+            }
         }
     }
 
@@ -154,6 +171,7 @@ public:
         if (ip.length() > 0) {
             printer_ip = ip;
             last_sysinfo_fetch = 0;
+            disconnect_check_count = 0;
             resetState();
             if (xSemaphoreTake(mutex, pdMS_TO_TICKS(50))) {
                 state.is_connected = false;
@@ -470,6 +488,7 @@ private:
                 break;
             case WStype_CONNECTED:
                 Serial.printf("[Moonraker] Connected to %s:%d!\n", printer_ip.c_str(), printer_port);
+                disconnect_check_count = 0;
                 if (xSemaphoreTake(mutex, pdMS_TO_TICKS(50))) {
                     state.is_connected = true;
                     xSemaphoreGive(mutex);

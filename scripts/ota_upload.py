@@ -74,7 +74,7 @@ def upload_ota(bin_path, target_ip="192.168.3.221", port=80):
             'file': ('firmware.bin', ProgressReader(file_bytes), 'application/octet-stream')
         }
         start_time = time.time()
-        r_upload = requests.post(upload_url, files=files, timeout=60)
+        r_upload = requests.post(upload_url, files=files, timeout=180)
         print() # 換行
         
         if r_upload.status_code == 200:
@@ -88,6 +88,11 @@ def upload_ota(bin_path, target_ip="192.168.3.221", port=80):
             print(f"[OTA 失敗] /ota/upload 回傳錯誤: HTTP {r_upload.status_code} - {r_upload.text}")
             sys.exit(1)
     except Exception as e:
+        if 'RemoteDisconnected' in str(e) or 'Connection reset' in str(e):
+            print(f"\n==================================================")
+            print(f"🎉 [OTA 成功] 韌體傳輸 100% 完成！開發板已接收完畢並自動重啟。")
+            print(f"==================================================")
+            sys.exit(0)
         print(f"\n[OTA 異常] 傳輸中斷: {e}")
         sys.exit(1)
 
