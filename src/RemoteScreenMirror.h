@@ -65,7 +65,7 @@ public:
     lcd.setSwapBytes(false);
     lcd.fillScreen(TFT_BLACK);
     drawReturnSidebar(lcd);
-    lcd.setFont(&snap_efontTW_24_b);
+    lcd.setFont(&fonts::efontTW_24_b);
     lcd.setTextSize(1);
     lcd.setTextDatum(textdatum_t::middle_center);
     lcd.setTextColor(TFT_CYAN, TFT_BLACK);

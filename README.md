@@ -79,7 +79,7 @@
 
 9. **🖥️ Snapmaker U1 原生螢幕鏡像與遠端觸控（v1.4.0 新增）**
    - 整合 U1 螢幕串流鏡像與 GT911 電容觸控回傳（需 U1 擴充韌體開啟 `remote_screen`），透過儀表板右上角 **`U1螢幕`** 按鈕或 Web 面板 `/api/mirror` 一鍵切換，左側邊緣 **`<< 返回`** 觸控條即可回到儀表板。
-   - 採用統一標準 RGB565 色彩管線、PSRAM 動態 PNG 解碼配置與精簡繁中 U8g2 字型子集（`SubsetFonts`），大幅節省超過 1.6 MB Flash 與 50 KB 內部 SRAM。
+   - 採用統一標準 RGB565 色彩管線、PSRAM 動態 PNG 解碼配置與精簡 16px 固定介面繁中字型（`SubsetFonts`，24px 粗體保留完整繁中字集以支援任意動態檔名），節省超過 570 KB Flash 與 50 KB 內部 SRAM。
 
 ---
 
@@ -91,7 +91,7 @@
   <img src="docs/web_ui_dashboard.svg" alt="SnapMatrix Web Dashboard UI" width="520">
 </p>
 
-- **即時狀態看板**：即時顯示目前裝置 IP、印表機連線狀態、韌體版本（v1.4.0）、自動辨識之印表機型號與 ROM 版本、當前氣溫天氣狀況，以及 Tailscale 連線狀態。
+- **即時狀態看板**：即時顯示目前裝置 IP、印表機連線狀態、韌體版本（v1.4.1）、自動辨識之印表機型號與 ROM 版本、當前氣溫天氣狀況，以及 Tailscale 連線狀態。
 - **支援印表機機型 (Profile)**：
   - **Snapmaker U1**：完整支援 4 耗材槽（T1~T4 色塊狀態、載入/卸載）、腔溫監測、熱床調平點進度（Bed Mesh）、印表機狀態代碼。
   - **Ideaformer IR3 V2**：專為傳送帶（Belt）印表機與標準 Klipper 定製，自動從 Metadata 計算總層數與進度（告別 0/0）、即時主機溫度、速度與流量倍率，以及單耗材名稱與累計使用米數。
@@ -238,7 +238,7 @@ It also features built-in **MicroLink (Tailscale v2) VPN tunneling**, enabling s
 
 9. **🖥️ Snapmaker U1 Native Screen Mirror & Remote Touch (New in v1.4.0)**
    - Integrated live PNG screen mirroring (`/screen/snapshot`) and bidirectional GT911 touch control (`/screen/touch`) for Snapmaker U1 Extended Firmware (`remote_screen`). Switch via the top-right **`U1螢幕`** button or `/api/mirror`, and tap the left **`<< 返回`** margin strip to return to the dashboard.
-   - Unified RGB565 bus pipeline, PSRAM dynamic PNG decoder allocation, and subsetted Traditional Chinese U8g2 fonts (`SubsetFonts`), saving over 1.6 MB Flash and 50 KB internal SRAM.
+   - Unified RGB565 bus pipeline, PSRAM dynamic PNG decoder allocation, and subsetted 16px static UI Traditional Chinese U8g2 font (`SubsetFonts`, while keeping the full 24px bold Traditional Chinese font for arbitrary dynamic filenames), saving over 570 KB Flash and 50 KB internal SRAM.
 
 ---
 
@@ -250,7 +250,7 @@ Once connected to your local network, navigate to the device's IP address (e.g.,
   <img src="docs/web_ui_dashboard.svg" alt="SnapMatrix Web Dashboard UI" width="520">
 </p>
 
-- **Real-time Telemetry Banner**: Live display of device IP, printer connection status, firmware version (v1.4.0), printer model/ROM auto-detected via Moonraker, current Open-Meteo weather, and Tailscale connection state.
+- **Real-time Telemetry Banner**: Live display of device IP, printer connection status, firmware version (v1.4.1), printer model/ROM auto-detected via Moonraker, current Open-Meteo weather, and Tailscale connection state.
 - **Printer Model Profiles**:
   - **Snapmaker U1**: 4-slot filament system (T1~T4 slot status, load/unload), enclosure temperature, bed leveling mesh progress, and machine status codes.
   - **Ideaformer IR3 V2**: Tailored for belt printers and standard Klipper; computes total layers from metadata, displays host temperature, speed/flow factor, and spool usage.

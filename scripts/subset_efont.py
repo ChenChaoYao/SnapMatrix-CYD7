@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Subset LovyanGFX lgfx_efont_tw_16 & lgfx_efont_tw_24_b to characters used by SnapMatrix-CYD7."""
+"""Subset LovyanGFX lgfx_efont_tw_16 to characters used by SnapMatrix-CYD7 static UI."""
 
 import glob
 import os
@@ -263,23 +263,17 @@ def main() -> None:
     print(f"Collected {len(keep_cps)} target Unicode codepoints")
 
     orig_16 = extract_font_bytes(c_text, "lgfx_efont_tw_16")
-    orig_24 = extract_font_bytes(c_text, "lgfx_efont_tw_24_b")
-
     sub_16, kept_16 = subset_u8g2_font(orig_16, keep_cps)
-    sub_24, kept_24 = subset_u8g2_font(orig_24, keep_cps)
 
     verify_subset(orig_16, sub_16, kept_16)
-    verify_subset(orig_24, sub_24, kept_24)
     print(f"Self-test PASSED!")
     print(f"  efontTW_16  : {len(orig_16):>7} -> {len(sub_16):>6} bytes ({len(kept_16)} Unicode glyphs)")
-    print(f"  efontTW_24_b: {len(orig_24):>7} -> {len(sub_24):>6} bytes ({len(kept_24)} Unicode glyphs)")
 
     with open(OUT_H, "w", encoding="utf-8") as f:
         f.write(
             "#pragma once\n"
             "#include <LovyanGFX.hpp>\n\n"
             "extern const lgfx::U8g2font snap_efontTW_16;\n"
-            "extern const lgfx::U8g2font snap_efontTW_24_b;\n"
         )
 
     with open(OUT_CPP, "w", encoding="utf-8") as f:
@@ -287,10 +281,7 @@ def main() -> None:
             '#include "SubsetFonts.h"\n\n'
             + format_c_array("snap_efont_tw_16_data", sub_16)
             + "\n\n"
-            + format_c_array("snap_efont_tw_24_b_data", sub_24)
-            + "\n\n"
             + "const lgfx::U8g2font snap_efontTW_16 = { snap_efont_tw_16_data };\n"
-            + "const lgfx::U8g2font snap_efontTW_24_b = { snap_efont_tw_24_b_data };\n"
         )
 
     print(f"Wrote {OUT_H} and {OUT_CPP}")

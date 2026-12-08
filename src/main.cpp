@@ -1377,7 +1377,7 @@ void drawDashboardStatic() {
   lcd.setTextPadding(0);
   lcd.setTextColor(is_alarm ? TFT_YELLOW : TFT_CYAN, header_bg);
   lcd.setCursor(16, 16);
-  lcd.print(is_alarm ? "SnapMatrix [異常警示中]" : "SnapMatrix v1.4.0");
+  lcd.print(is_alarm ? "SnapMatrix [異常警示中]" : "SnapMatrix v1.4.1");
 
   // Top-right button to enter U1 Mirror Mode (x=700..788, y=8..42)
   uint16_t mirror_btn_bg = lcd.color565(14, 116, 144);
@@ -1398,7 +1398,7 @@ void drawDashboardStatic() {
   lcd.fillRoundRect(16, cardY, 240, cardH, 12, card_bg);
   lcd.drawRoundRect(16, cardY, 240, cardH, 12, card_border);
   lcd.drawLine(24, cardY + 38, 248, cardY + 38, card_border);
-  lcd.setFont(&snap_efontTW_24_b);
+  lcd.setFont(&fonts::efontTW_24_b);
   lcd.setTextSize(1);
   lcd.setTextPadding(0);
   lcd.setTextColor(card_title_col, card_bg);
@@ -1408,7 +1408,7 @@ void drawDashboardStatic() {
   lcd.fillRoundRect(272, cardY, 240, cardH, 12, card_bg);
   lcd.drawRoundRect(272, cardY, 240, cardH, 12, card_border);
   lcd.drawLine(280, cardY + 38, 504, cardY + 38, card_border);
-  lcd.setFont(&snap_efontTW_24_b);
+  lcd.setFont(&fonts::efontTW_24_b);
   lcd.setTextSize(1);
   lcd.setTextPadding(0);
   lcd.setTextColor(card_title_col, card_bg);
@@ -1418,7 +1418,7 @@ void drawDashboardStatic() {
   lcd.fillRoundRect(528, cardY, 256, cardH, 12, card_bg);
   lcd.drawRoundRect(528, cardY, 256, cardH, 12, card_border);
   lcd.drawLine(536, cardY + 38, 776, cardY + 38, card_border);
-  lcd.setFont(&snap_efontTW_24_b);
+  lcd.setFont(&fonts::efontTW_24_b);
   lcd.setTextSize(1);
   lcd.setTextPadding(0);
   lcd.setTextColor(card_title_col, card_bg);
@@ -1540,7 +1540,7 @@ void renderStandbyUI(const PrinterState &pState) {
 
     // Column Titles (Enlarged and bold titles with Tracking/Letter-Spacing to
     // prevent crowding)
-    lcd.setFont(&snap_efontTW_24_b);
+    lcd.setFont(&fonts::efontTW_24_b);
     lcd.setTextSize(1.25);
     lcd.setTextPadding(0);
     lcd.setTextColor(lcd.color565(56, 189, 248), card_bg);
@@ -1583,7 +1583,7 @@ void renderStandbyUI(const PrinterState &pState) {
                                    "星期四", "星期五", "星期六"};
       const char *wday_str = wdays[timeinfo->tm_wday % 7];
 
-      lcd.setFont(&snap_efontTW_24_b);
+      lcd.setFont(&fonts::efontTW_24_b);
       lcd.setTextSize(1);
       lcd.setTextPadding(0);
       lcd.setTextColor(lcd.color565(170, 200, 235), lcd.color565(20, 28, 44));
@@ -1609,7 +1609,7 @@ void renderStandbyUI(const PrinterState &pState) {
 
       drawWeatherIconLarge(150, 355, last_weather_code);
 
-      lcd.setFont(&snap_efontTW_24_b);
+      lcd.setFont(&fonts::efontTW_24_b);
       lcd.setTextSize(1);
       lcd.setTextPadding(0);
       lcd.setTextColor(TFT_CYAN, lcd.color565(20, 28, 44));
@@ -1640,7 +1640,7 @@ void renderStandbyUI(const PrinterState &pState) {
                       (uint16_t)lcd.color565(20, 28, 44), 1);
 
       // High-Resolution Unit Symbol (°C)
-      lcd.setFont(&snap_efontTW_24_b);
+      lcd.setFont(&fonts::efontTW_24_b);
       lcd.setTextSize(1.2);
       lcd.setTextDatum(textdatum_t::middle_left);
       lcd.setTextColor(lcd.color565(255, 190, 110), lcd.color565(20, 28, 44));
@@ -1683,7 +1683,7 @@ void renderStandbyUI(const PrinterState &pState) {
     if (last_weather_temp == -999 || !last_weather_invalid_drawn) {
       last_weather_invalid_drawn = true;
       lcd.startWrite();
-      lcd.setFont(&snap_efontTW_24_b);
+      lcd.setFont(&fonts::efontTW_24_b);
       lcd.setTextSize(1);
       lcd.setTextPadding(0);
       lcd.setTextColor(lcd.color565(100, 130, 160), lcd.color565(20, 28, 44));
@@ -1979,7 +1979,7 @@ void renderDashboardUI(const PrinterState &pState) {
   if (first_run || pState.gcode_state != last_gcode_state) {
     last_gcode_state = pState.gcode_state;
     lcd.fillRect(25, cardY + 74, 220, 28, card_bg);
-    lcd.setFont(&snap_efontTW_24_b);
+    lcd.setFont(&fonts::efontTW_24_b);
     lcd.setTextSize(1);
     lcd.setTextPadding(0);
     lcd.setCursor(28, cardY + 76);
@@ -2010,7 +2010,7 @@ void renderDashboardUI(const PrinterState &pState) {
     last_weather_code = weatherService.data.code;
     last_weather_temp = (int)weatherService.data.temp;
     lcd.fillRect(25, cardY + 106, 220, 28, card_bg);
-    lcd.setFont(&snap_efontTW_24_b);
+    lcd.setFont(&fonts::efontTW_24_b);
     lcd.setTextSize(1);
     lcd.setTextPadding(0);
     lcd.setCursor(28, cardY + 108);
@@ -2047,7 +2047,7 @@ void renderDashboardUI(const PrinterState &pState) {
     last_nozzle_temper = pState.nozzle_temper;
     last_nozzle_target = pState.nozzle_target_temper;
     lcd.fillRect(280, cardY + 46, 225, 30, card_bg);
-    lcd.setFont(&snap_efontTW_24_b);
+    lcd.setFont(&fonts::efontTW_24_b);
     lcd.setTextSize(1);
     lcd.setTextPadding(0);
     lcd.setCursor(284, cardY + 48);
@@ -2062,7 +2062,7 @@ void renderDashboardUI(const PrinterState &pState) {
     last_bed_temper = pState.bed_temper;
     last_bed_target = pState.bed_target_temper;
     lcd.fillRect(280, cardY + 83, 225, 30, card_bg);
-    lcd.setFont(&snap_efontTW_24_b);
+    lcd.setFont(&fonts::efontTW_24_b);
     lcd.setTextSize(1);
     lcd.setTextPadding(0);
     lcd.setCursor(284, cardY + 85);
@@ -2087,7 +2087,7 @@ void renderDashboardUI(const PrinterState &pState) {
     last_host_temper = pState.host_temper;
     last_flow_rate = (int)round(pState.extrude_factor * 100.0f);
     lcd.fillRect(280, cardY + 120, 225, 30, card_bg);
-    lcd.setFont(&snap_efontTW_24_b);
+    lcd.setFont(&fonts::efontTW_24_b);
     lcd.setTextSize(1);
     lcd.setTextPadding(0);
     lcd.setCursor(284, cardY + 122);
@@ -2128,7 +2128,7 @@ void renderDashboardUI(const PrinterState &pState) {
     last_total_layer_num = pState.total_layer_num;
     last_filament_used_m = pState.filament_used_m;
     lcd.fillRect(535, cardY + 46, 240, 30, card_bg);
-    lcd.setFont(&snap_efontTW_24_b);
+    lcd.setFont(&fonts::efontTW_24_b);
     lcd.setTextSize(1);
     lcd.setTextPadding(0);
     lcd.setCursor(540, cardY + 48);
@@ -2153,7 +2153,7 @@ void renderDashboardUI(const PrinterState &pState) {
   if (first_run || pState.gcode_file != last_gcode_file) {
     last_gcode_file = pState.gcode_file;
     lcd.fillRect(535, cardY + 83, 240, 30, card_bg);
-    lcd.setFont(&snap_efontTW_24_b);
+    lcd.setFont(&fonts::efontTW_24_b);
     lcd.setTextSize(1);
     lcd.setTextPadding(0);
     lcd.setCursor(540, cardY + 85);
@@ -2294,7 +2294,7 @@ void renderVolumeOverlay() {
   lcd.drawRoundRect(bx + 1, by + 1, bw - 2, bh - 2, 19, 0x03B9);
 
   // 標題
-  lcd.setFont(&snap_efontTW_24_b);
+  lcd.setFont(&fonts::efontTW_24_b);
   lcd.setTextDatum(textdatum_t::top_center);
   lcd.setTextSize(1.0);
   lcd.setTextColor(TFT_LIGHTGRAY);
@@ -2417,13 +2417,13 @@ void setup() {
   lcd.fillScreen(TFT_BLACK);
   remoteMirror.begin(&is_updating);
 
-  lcd.setFont(&snap_efontTW_24_b);
+  lcd.setFont(&fonts::efontTW_24_b);
   lcd.setTextDatum(textdatum_t::middle_center);
 
   // 原生高品質粗體標題 (36px)
   lcd.setTextSize(1.5);
   lcd.setTextColor(TFT_CYAN);
-  lcd.drawString("SnapMatrix 智慧面板 v1.4.0", 400, 180);
+  lcd.drawString("SnapMatrix 智慧面板 v1.4.1", 400, 180);
 
   // 原生高品質粗體連線中提示 (29px)
   lcd.setTextSize(1.2);
@@ -2484,13 +2484,13 @@ void setup() {
   // on LCD
   wm.setAPCallback([](WiFiManager *myWiFiManager) {
     lcd.fillScreen(TFT_BLACK);
-    lcd.setFont(&snap_efontTW_24_b);
+    lcd.setFont(&fonts::efontTW_24_b);
     lcd.setTextDatum(textdatum_t::middle_center);
 
     // 標題加大 (原生 24px 粗體 x 1.8 = ~44px 超大粗體)
     lcd.setTextSize(1.8);
     lcd.setTextColor(TFT_CYAN);
-    lcd.drawString("SnapMatrix 初始配網模式 v1.4.0", 400, 80);
+    lcd.drawString("SnapMatrix 初始配網模式 v1.4.1", 400, 80);
 
     // 原生 24px 粗體各項指示
     lcd.setTextSize(1.0);
@@ -2708,7 +2708,7 @@ void setup() {
     String html =
         "<!DOCTYPE html><html><head><meta charset='utf-8'><meta "
         "name='viewport' content='width=device-width,initial-scale=1'>"
-        "<title>SnapMatrix 控制面板 v1.4.0</title><style>"
+        "<title>SnapMatrix 控制面板 v1.4.1</title><style>"
         "body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans "
         "TC','PingFang TC','Microsoft JhengHei','Segoe "
         "UI',sans-serif;background:#0f172a;color:#f8fafc;display:flex;justify-"
@@ -2750,7 +2750,7 @@ void setup() {
         "<h2>SnapMatrix 控制面板 <span "
         "style='font-size:15px;background:rgba(56,189,248,0.18);border:1px "
         "solid rgba(56,189,248,0.3);color:#38bdf8;padding:3px "
-        "10px;border-radius:20px;font-weight:700;margin-left:auto;'>v1.4.0 "
+        "10px;border-radius:20px;font-weight:700;margin-left:auto;'>v1.4.1 "
         "正式版</span></h2>"
         "<div class='status'>"
         "<div class='status-row'><span>裝置 IP: " +
@@ -2759,7 +2759,7 @@ void setup() {
         "</span></div>"
         "<div class='status-row'><span "
         "style='color:#94a3b8;'>韌體版本:</span><span "
-        "style='font-weight:600;color:#38bdf8;'>v1.4.0</span></div>"
+        "style='font-weight:600;color:#38bdf8;'>v1.4.1</span></div>"
         "<div class='status-row'><span style='color:#a78bfa;'>🖨️ 印表機 "
         "ROM:</span><span id='rom-text' style='font-weight:600;color:#fff;'>" +
         rom_info +
